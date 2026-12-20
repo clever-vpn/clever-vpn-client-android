@@ -6,6 +6,13 @@
 
     <string name="activation_key">激活码</string>
     <string name="activate">激活</string>
+    <string name="activation_failed">激活失败</string>
+    <string name="activation_error_network">激活请求未完成，请检查网络或激活码后重试。</string>
+    <string name="activation_error_invalid_code">激活码无效或已失效，请检查后重试。</string>
+    <string name="activation_error_account">此激活码当前不可用，请联系服务提供方。</string>
+    <string name="activation_error_unavailable">当前没有可用线路或服务器，请稍后重试或联系服务提供方。</string>
+    <string name="activation_error_unknown">激活服务返回异常，请稍后重试。</string>
+    <string name="activation_error_detail">详情：%1$s</string>
     <string name="activation_key_copied">激活码已复制</string>
     <string name="copy_activation_key">复制激活码</string>
     <string name="copied">已复制</string>
@@ -16,6 +23,7 @@
     <string name="settings">设置</string>
     <string name="deactivate">撤销激活</string>
     <string name="deactivate_confirm_message">确定要撤销激活吗？</string>
+    <string name="deactivation_failed">VPN 未能断开，尚未撤销激活。请重试。</string>
     <string name="protocol_type">协议类型</string>
     <string name="protocol_desc_auto">自动选择协议（默认）</string>
     <string name="protocol_desc_udp_tunnel">UDP 隧道模式</string>

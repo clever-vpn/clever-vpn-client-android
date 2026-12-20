@@ -52,6 +52,9 @@ fun VpnApp(
     val startedAt by vm.startedAtState.collectAsStateWithLifecycle()
     val splitInfo = userInfo?.splitInfo ?: Split()
     val notificationPermissionPrompted by vm.notificationPermissionPrompted.collectAsStateWithLifecycle()
+    val activationError by vm.activationError.collectAsStateWithLifecycle()
+    val deactivationInFlight by vm.deactivationInFlight.collectAsStateWithLifecycle()
+    val deactivationFailed by vm.deactivationFailed.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
 
     // error dialogs
@@ -79,7 +82,8 @@ fun VpnApp(
                 privacyState,
                 onPrivacyChecked = { state ->
                     vm.updatePrivacyState(state)
-                }
+                },
+                activationError = activationError,
                 ) { key ->
                 vm.activate(key)
             }
@@ -107,6 +111,8 @@ fun VpnApp(
             SettingsScreen(
                 userInfo = userInfo,
                 connInfo = connInfo,
+                deactivationInFlight = deactivationInFlight,
+                deactivationFailed = deactivationFailed,
                 onDeactivate = {
                     vm.deactivate()
                 },
