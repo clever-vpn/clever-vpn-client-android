@@ -52,6 +52,7 @@ import com.clevervpn.app.ui.components.CameraPreview
 import com.clevervpn.app.ui.components.Logo
 import com.clevervpn.app.ui.components.PermissionRequestDialog
 import com.clevervpn.app.ui.theme.CleverVPNTheme
+import com.clevervpn.kit.common.CleverVpnError
 
 @Preview(showSystemUi = true)
 @Composable
@@ -71,6 +72,7 @@ fun ActivationScreen(
     state: ActivationState,
     privacyChecked: Boolean,
     onPrivacyChecked: (Boolean) -> Unit,
+    activationError: CleverVpnError? = null,
     onSubmit: (key: String) -> Unit,
 ) {
     when(state) {
@@ -86,7 +88,7 @@ fun ActivationScreen(
                     .padding(vertical = 20.dp)
             ) {
                 SignInHeader()
-                SignInCard(state, privacyChecked, onPrivacyChecked, onSubmit)
+                SignInCard(state, privacyChecked, onPrivacyChecked, activationError, onSubmit)
             }
 
         }
@@ -133,6 +135,7 @@ fun SignInCard(
     state: ActivationState,
     privacyChecked: Boolean,
     onPrivacyChecked: (Boolean) -> Unit,
+    activationError: CleverVpnError?,
     onSubmit: (key: String) -> Unit
 ) {
     var key by remember { mutableStateOf("") }
@@ -164,9 +167,12 @@ fun SignInCard(
             modifier = Modifier
                 .fillMaxWidth(),
             trailingIcon = {
-                IconButton(onClick = {
-                    scanCode = true
-                }) {
+                IconButton(
+                    onClick = {
+                        scanCode = true
+                    },
+                    enabled = state != ActivationState.ACTIVATING,
+                ) {
                     Icon(
                         imageVector = Icons.Default.QrCode,
                         contentDescription = stringResource(R.string.scan_qr_code)
@@ -197,8 +203,10 @@ fun SignInCard(
             if (state == ActivationState.ACTIVATING) {
                 CircularProgressIndicator(
                     modifier = Modifier
-                        .size(20.dp)
-                        .align(Alignment.CenterVertically)
+                        .size(24.dp)
+                        .align(Alignment.CenterVertically),
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 3.dp,
                 )
             } else {
                 Text(
@@ -207,6 +215,10 @@ fun SignInCard(
                     fontWeight = FontWeight.Bold
                 )
             }
+        }
+
+        if (state != ActivationState.ACTIVATING && activationError != null) {
+            ActivationErrorBlock(activationError)
         }
 
         var statusText by remember { mutableStateOf("") }
@@ -227,6 +239,55 @@ fun SignInCard(
                 key = it ?: key
                 scanCode = false
             }
+        }
+    }
+}
+
+@Composable
+private fun ActivationErrorBlock(error: CleverVpnError) {
+    val messageRes = when (error) {
+        is CleverVpnError.NetworkError,
+        is CleverVpnError.ApiConnectionError -> R.string.activation_error_network
+
+        is CleverVpnError.NoCustomer,
+        is CleverVpnError.NoActivationCode,
+        is CleverVpnError.Invalid -> R.string.activation_error_invalid_code
+
+        is CleverVpnError.CustomerFrozen,
+        is CleverVpnError.ProviderFrozen,
+        is CleverVpnError.NoVpnProvider -> R.string.activation_error_account
+
+        is CleverVpnError.NoLine,
+        is CleverVpnError.NoServer,
+        is CleverVpnError.NoRelay,
+        is CleverVpnError.NoLicence -> R.string.activation_error_unavailable
+
+        else -> R.string.activation_error_unknown
+    }
+    val detail = error.message.trim()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.activation_failed),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        Text(
+            text = stringResource(messageRes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        if (detail.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.activation_error_detail, detail),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
